@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Market Dashboard - Real-Time Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="logo-icon">📈</span>
+                <h2>StockHub</h2>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="watchlist">
+                    <span class="nav-icon">⭐</span>
+                    <span>Watchlist</span>
+                </a>
+                <a href="#" class="nav-item" data-page="analytics">
+                    <span class="nav-icon">📉</span>
+                    <span>Analytics</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="theme-toggle" id="themeToggle">
+                    <span class="theme-icon">🌙</span>
+                    <span>Dark Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="search-container">
+                    <input type="text" id="stockSearch" placeholder="Search stock symbol (e.g., AAPL, TSLA, MSFT)..." class="search-input">
+                    <button id="searchBtn" class="search-btn">Search</button>
+                </div>
+                <div class="header-actions">
+                    <button id="autoRefreshBtn" class="action-btn">
+                        <span>🔄</span>
+                        <span id="refreshText">Auto-refresh: OFF</span>
+                    </button>
+                    <button id="exportBtn" class="action-btn">
+                        <span>📥</span>
+                        <span>Export CSV</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboardPage">
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="card stat-card">
+                        <div class="card-header">
+                            <span class="card-icon">💰</span>
+                            <span class="card-title">Current Price</span>
+                        </div>
+                        <div class="card-value" id="currentPrice">--</div>
+                        <div class="card-change" id="priceChange">--</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="card-header">
+                            <span class="card-icon">📊</span>
+                            <span class="card-title">Market Cap</span>
+                        </div>
+                        <div class="card-value" id="marketCap">--</div>
+                        <div class="card-subtitle" id="marketStatus">Market Closed</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="card-header">
+                            <span class="card-icon">📈</span>
+                            <span class="card-title">Day Range</span>
+                        </div>
+                        <div class="card-value small" id="dayRange">--</div>
+                        <div class="card-subtitle" id="volume">Volume: --</div>
+                    </div>
+                    <div class="card stat-card">
+                        <div class="card-header">
+                            <span class="card-icon">🕐</span>
+                            <span class="card-title">Last Updated</span>
+                        </div>
+                        <div class="card-value small" id="lastUpdated">--</div>
+                        <div class="card-subtitle" id="companyName">--</div>
+                    </div>
+                </div>
+
+                <!-- Time Range Selector -->
+                <div class="card">
+                    <div class="card-header-row">
+                        <h3>Price History</h3>
+                        <div class="time-range-selector">
+                            <button class="range-btn" data-range="1D">1D</button>
+                            <button class="range-btn" data-range="1W">1W</button>
+                            <button class="range-btn active" data-range="1M">1M</button>
+                            <button class="range-btn" data-range="6M">6M</button>
+                            <button class="range-btn" data-range="1Y">1Y</button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <div class="card">
+                        <h3>OHLC Candlestick</h3>
+                        <div class="chart-container">
+                            <canvas id="candlestickChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3>Volume Analysis</h3>
+                        <div class="chart-container">
+                            <canvas id="volumeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Details Table -->
+                <div class="card">
+                    <h3>Stock Details</h3>
+                    <div class="details-table" id="detailsTable">
+                        <div class="loading-spinner" id="loadingSpinner">
+                            <div class="spinner"></div>
+                            <p>Loading stock data...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Watchlist Page -->
+            <div class="page" id="watchlistPage">
+                <div class="page-header">
+                    <h2>My Watchlist</h2>
+                    <button id="clearWatchlistBtn" class="action-btn">Clear All</button>
+                </div>
+                <div class="watchlist-grid" id="watchlistGrid">
+                    <div class="empty-state">
+                        <span class="empty-icon">⭐</span>
+                        <p>No stocks in watchlist</p>
+                        <small>Search and add stocks to track them here</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div class="page" id="analyticsPage">
+                <div class="page-header">
+                    <h2>Stock Analytics</h2>
+                </div>
+                <div class="card">
+                    <h3>Compare Stocks</h3>
+                    <div class="compare-container">
+                        <input type="text" id="compareInput" placeholder="Enter stock symbols (e.g., AAPL,MSFT,GOOGL)" class="compare-input">
+                        <button id="compareBtn" class="search-btn">Compare</button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="compareChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Moving Average (MA) Indicator</h3>
+                    <div class="chart-container">
+                        <canvas id="maChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
